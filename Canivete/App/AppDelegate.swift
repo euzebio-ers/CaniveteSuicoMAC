@@ -1,0 +1,41 @@
+import Cocoa
+
+/// Ciclo de vida do app: cria os módulos, o menu da barra e o event tap central.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+
+    /// Todos os módulos do app, na ordem em que aparecem no menu
+    /// e em que recebem eventos de teclado.
+    /// Novas funções (brilho, não dormir, limpeza, alternador) entram aqui.
+    private(set) var modules: [FeatureModule] = []
+
+    private var statusBar: StatusBarController?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Log.app.info("Canivete iniciado.")
+
+        modules = [
+            EventLoggerModule(),
+        ]
+
+        // O event tap só repassa eventos a módulos ligados que pedem teclado.
+        EventTapManager.shared.modules = modules
+
+        statusBar = StatusBarController(modules: modules)
+
+        // Restaura os módulos que estavam ligados na última execução.
+        modules.forEach { $0.restoreSavedState() }
+
+        // Verifica permissões e liga o tap (se faltar permissão, ele fica
+        // tentando de novo até o usuário conceder).
+        PermissionsManager.checkOnLaunch()
+        EventTapManager.shared.start()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        // Libera tudo: nenhum módulo pode deixar o sistema em estado alterado
+        // (teclado bloqueado, Mac impedido de dormir etc.).
+        modules.forEach { $0.shutdown() }
+        EventTapManager.shared.stop()
+        Log.app.info("Canivete encerrado.")
+    }
+}

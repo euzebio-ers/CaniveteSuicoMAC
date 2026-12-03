@@ -1,0 +1,45 @@
+# Descrição do projeto para o XcodeGen.
+# O Canivete.xcodeproj é GERADO a partir deste arquivo (não vai para o git).
+# Depois de mudar algo aqui, rode:  xcodegen generate
+
+name: Canivete
+
+options:
+  bundleIdPrefix: com.euzebio
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"            # modo de linguagem Swift 5 (compilador Swift 6)
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  Canivete:
+    type: application
+    platform: macOS
+    sources:
+      - path: Canivete
+    settings:
+      base:
+        PRODUCT_NAME: Canivete
+        PRODUCT_BUNDLE_IDENTIFIER: com.euzebio.canivete   # FIXO: a permissão de Acessibilidade fica presa a ele
+        INFOPLIST_FILE: Canivete/App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Canivete/App/Canivete.entitlements
+        ENABLE_APP_SANDBOX: NO          # event tap e Acessibilidade não funcionam no sandbox
+        ENABLE_HARDENED_RUNTIME: NO     # uso pessoal; facilita carregar frameworks privados
+        COMBINE_HIDPI_IMAGES: YES
+
+        # --- Assinatura ---
+        # Por enquanto: assinatura ad-hoc ("Sign to Run Locally").
+        # ATENÇÃO: com ad-hoc o macOS perde a permissão de Acessibilidade a cada build.
+        # Quando sua conta Apple estiver no Xcode, troque as 3 linhas abaixo por:
+        #   CODE_SIGN_STYLE: Automatic
+        #   DEVELOPMENT_TEAM: SEU_TEAM_ID
+        #   CODE_SIGN_IDENTITY: "Apple Development"
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_IDENTITY: "-"
