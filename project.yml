@@ -34,12 +34,10 @@ targets:
         COMBINE_HIDPI_IMAGES: YES
 
         # --- Assinatura ---
-        # Por enquanto: assinatura ad-hoc ("Sign to Run Locally").
-        # ATENÇÃO: com ad-hoc o macOS perde a permissão de Acessibilidade a cada build.
-        # Quando sua conta Apple estiver no Xcode, troque as 3 linhas abaixo por:
-        #   CODE_SIGN_STYLE: Automatic
-        #   DEVELOPMENT_TEAM: SEU_TEAM_ID
-        #   CODE_SIGN_IDENTITY: "Apple Development"
+        # Certificado local "Canivete Dev" (autoassinado, guardado nas chaves de
+        # início de sessão). Como o certificado não muda entre builds, o macOS
+        # mantém a permissão de Acessibilidade.
+        # Se recriar o certificado, a permissão precisará ser dada de novo uma vez.
         CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""
-        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_IDENTITY: "Canivete Dev"
