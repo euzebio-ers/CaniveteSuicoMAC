@@ -15,8 +15,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // A ordem importa: módulos que engolem teclas vêm antes do logger,
         // e o logger (debug) fica por último para ver só o que sobrou.
+        // O modo limpeza vem antes do brilho: quando ativo, ele engole TODAS
+        // as teclas antes que qualquer outro módulo as veja.
         modules = [
             KeepAwakeModule(),
+            CleaningModeModule(),
             KeyboardBrightnessModule(),
             EventLoggerModule(),
         ]
