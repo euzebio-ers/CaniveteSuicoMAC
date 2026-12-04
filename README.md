@@ -16,7 +16,7 @@ Brilho do teclado no fn+F1/F2, modo "não dormir", modo limpeza e um ⌘Tab que 
 </div>
 
 <p align="center">
-  <img src="docs/images/alternador.png" width="560" alt="Alternador de janelas no ⌘Tab, com um ícone por janela">
+  <img src="docs/images/alternador.png" width="760" alt="Alternador de janelas no ⌘Tab, com um ícone por janela">
 </p>
 
 ---
