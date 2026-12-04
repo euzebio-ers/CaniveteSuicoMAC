@@ -26,6 +26,10 @@ class FeatureModule {
     /// Sobrescreva com `true` se o módulo precisa receber eventos de teclado.
     var wantsKeyboardEvents: Bool { false }
 
+    /// Sobrescreva com `false` quando o módulo não pode funcionar neste Mac
+    /// (ex.: API privada ausente). O menu mostra o item desativado.
+    var isAvailable: Bool { true }
+
     /// Sobrescreva com `true` se o módulo precisa de Acessibilidade para funcionar.
     var requiresAccessibility: Bool { wantsKeyboardEvents }
 
@@ -38,7 +42,7 @@ class FeatureModule {
 
     /// Religa o módulo se ele estava ligado na última vez que o app rodou.
     func restoreSavedState() {
-        if UserDefaults.standard.bool(forKey: defaultsKey) {
+        if isAvailable && UserDefaults.standard.bool(forKey: defaultsKey) {
             setEnabled(true)
         }
     }
@@ -46,6 +50,10 @@ class FeatureModule {
     /// Liga ou desliga o módulo e salva a escolha.
     func setEnabled(_ enabled: Bool) {
         guard enabled != isEnabled else { return }
+        guard !enabled || isAvailable else {
+            Log.modules.error("Módulo \(self.id, privacy: .public) indisponível neste Mac; não foi ligado.")
+            return
+        }
         isEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: defaultsKey)
         Log.modules.info("Módulo \(self.id, privacy: .public): \(enabled ? "ligado" : "desligado", privacy: .public)")

@@ -30,6 +30,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     // MARK: - Montagem do menu
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        Log.app.debug("Menu aberto: remontando itens.")
         menu.removeAllItems()
 
         let header = NSMenuItem(title: "Canivete", action: nil, keyEquivalent: "")
@@ -52,10 +53,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         // Um item liga/desliga por módulo.
         for (index, module) in modules.enumerated() {
-            let item = NSMenuItem(title: module.title, action: #selector(toggleModule(_:)), keyEquivalent: "")
+            let title = module.isAvailable ? module.title : "\(module.title) (indisponível)"
+            let item = NSMenuItem(title: title, action: #selector(toggleModule(_:)), keyEquivalent: "")
             item.target = self
             item.tag = index
             item.state = module.isEnabled ? .on : .off
+            item.isEnabled = module.isAvailable
             menu.addItem(item)
         }
 
@@ -91,6 +94,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     // MARK: - Ações
 
     @objc private func toggleModule(_ sender: NSMenuItem) {
+        Log.app.debug("Clique no menu: '\(sender.title, privacy: .public)' (tag \(sender.tag, privacy: .public)).")
         guard modules.indices.contains(sender.tag) else { return }
         let module = modules[sender.tag]
         module.setEnabled(!module.isEnabled)

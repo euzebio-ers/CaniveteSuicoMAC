@@ -13,7 +13,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Log.app.info("Canivete iniciado.")
 
+        // A ordem importa: módulos que engolem teclas vêm antes do logger,
+        // e o logger (debug) fica por último para ver só o que sobrou.
         modules = [
+            KeyboardBrightnessModule(),
             EventLoggerModule(),
         ]
 

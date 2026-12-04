@@ -29,6 +29,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.euzebio.canivete   # FIXO: a permissão de Acessibilidade fica presa a ele
         INFOPLIST_FILE: Canivete/App/Info.plist
         CODE_SIGN_ENTITLEMENTS: Canivete/App/Canivete.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Canivete/Private/Canivete-Bridging-Header.h   # declarações de APIs privadas
         ENABLE_APP_SANDBOX: NO          # event tap e Acessibilidade não funcionam no sandbox
         ENABLE_HARDENED_RUNTIME: NO     # uso pessoal; facilita carregar frameworks privados
         COMBINE_HIDPI_IMAGES: YES
