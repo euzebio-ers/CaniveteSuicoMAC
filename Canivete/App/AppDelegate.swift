@@ -9,9 +9,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var modules: [FeatureModule] = []
 
     private var statusBar: StatusBarController?
+    private var preferences: PreferencesWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Log.app.info("Canivete iniciado.")
+
+        // Padrões das Preferências (antes de qualquer módulo ler um valor).
+        Settings.registerDefaults()
 
         // A ordem importa: módulos que engolem teclas vêm antes do logger,
         // e o logger (debug) fica por último para ver só o que sobrou.
@@ -28,7 +32,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // O event tap só repassa eventos a módulos ligados que pedem teclado.
         EventTapManager.shared.modules = modules
 
+        let preferences = PreferencesWindowController(modules: modules)
+        self.preferences = preferences
         statusBar = StatusBarController(modules: modules)
+        statusBar?.onOpenPreferences = { preferences.show() }
 
         // Restaura os módulos que estavam ligados na última execução.
         modules.forEach { $0.restoreSavedState() }

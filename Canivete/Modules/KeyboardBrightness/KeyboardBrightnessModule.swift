@@ -19,8 +19,8 @@ final class KeyboardBrightnessModule: FeatureModule {
         static let f2: Int64 = 120
     }
 
-    /// Tamanho de cada passo (1/16, igual ao do sistema).
-    private let step: Float = 1.0 / 16.0
+    /// Tamanho de cada passo: 1/16 (igual ao do sistema) ou 1/32 (Preferências).
+    private var step: Float { 1.0 / Float(Settings.brightnessSteps) }
 
     /// Modificadores que, se pressionados, fazem a tecla seguir normalmente
     /// (assim ⌘F1, ⌥F2 etc. continuam disponíveis para outros apps).

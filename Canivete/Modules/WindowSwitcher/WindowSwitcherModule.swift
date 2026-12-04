@@ -27,9 +27,12 @@ final class WindowSwitcherModule: FeatureModule {
     }
 
     /// Espera antes de mostrar o painel: um ⌘Tab rápido troca sem "piscar" o painel.
-    private let showDelay: TimeInterval = 0.1
+    /// Ajustável nas Preferências.
+    private var showDelay: TimeInterval { Settings.switcherShowDelay }
 
     private let lister = WindowLister()
+    /// Ordem de foco das janelas (inclusive minimizadas e trocas dentro do mesmo app).
+    private let focusTracker = WindowFocusTracker()
     private let panel = SwitcherPanel()
     private let queue = DispatchQueue(label: "com.euzebio.canivete.windowSwitcher", qos: .userInteractive)
 
@@ -56,9 +59,10 @@ final class WindowSwitcherModule: FeatureModule {
 
     override func didEnable() {
         // Diagnóstico: monta a lista uma vez e registra no log (debug).
-        let apps = lister.snapshotApps()
+        focusTracker.refreshObservers()
+        let build = makeListBuilder()
         queue.async {
-            let items = WindowLister.buildItems(from: apps)
+            let items = build()
             let summary = items.prefix(12).map { "\($0.appName)\($0.windowTitle.map { " — \($0)" } ?? "")\($0.isMinimized ? " (min)" : "")" }
             Log.modules.info("Alternador: \(items.count, privacy: .public) itens. Primeiros: \(summary.joined(separator: " | "), privacy: .public)")
         }
@@ -120,6 +124,15 @@ final class WindowSwitcherModule: FeatureModule {
 
     // MARK: - Sessão do alternador
 
+    /// Copia (na thread principal) tudo o que a montagem da lista precisa e
+    /// devolve uma função para rodar na fila de fundo.
+    private func makeListBuilder() -> () -> [SwitcherItem] {
+        let apps = lister.snapshotApps()
+        let ranks = focusTracker.rankByWindowID()
+        let includeMinimized = Settings.switcherIncludeMinimized
+        return { WindowLister.buildItems(from: apps, focusRanks: ranks, includeMinimized: includeMinimized) }
+    }
+
     private func begin(backwards: Bool) {
         isActive = true
         commitPending = false
@@ -129,9 +142,9 @@ final class WindowSwitcherModule: FeatureModule {
         startedAt = Date()
 
         let currentSession = session
-        let apps = lister.snapshotApps()
+        let build = makeListBuilder()
         queue.async { [weak self] in
-            let built = WindowLister.buildItems(from: apps)
+            let built = build()
             DispatchQueue.main.async {
                 guard let self, self.session == currentSession else { return }
                 self.itemsLoaded(built)

@@ -39,6 +39,10 @@ class FeatureModule: NSObject {
     /// Sobrescreva com `true` se o módulo precisa de Acessibilidade para funcionar.
     var requiresAccessibility: Bool { wantsKeyboardEvents }
 
+    /// `false` para módulos que são ações (ex.: "não dormir" com duração,
+    /// modo limpeza), que não aparecem como liga/desliga nas Preferências.
+    var isUserToggleable: Bool { true }
+
     /// Sobrescreva para trocar o ícone da barra enquanto o módulo estiver ativo
     /// (nome de um SF Symbol). `nil` = não mexe no ícone.
     var activeStatusSymbol: String? { nil }

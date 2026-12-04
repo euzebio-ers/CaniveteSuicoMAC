@@ -10,6 +10,9 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     private let menu = NSMenu()
     private let modules: [FeatureModule]
 
+    /// Abre a janela de Preferências (definido pelo AppDelegate).
+    var onOpenPreferences: (() -> Void)?
+
     init(modules: [FeatureModule]) {
         self.modules = modules
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -98,19 +101,20 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         login.state = LoginItemManager.isEnabled ? .on : (LoginItemManager.needsApproval ? .mixed : .off)
         menu.addItem(login)
 
-        // Submenu de permissões, com o estado de cada uma.
+        // Submenu de permissões. Só Acessibilidade: o alternador não usa
+        // miniaturas, então Gravação de Tela não é necessária.
         let permsItem = NSMenuItem(title: "Permissões", action: nil, keyEquivalent: "")
         let perms = NSMenu()
         let ax = NSMenuItem(title: "Acessibilidade: \(PermissionsManager.hasAccessibility ? "concedida" : "não concedida")",
                             action: #selector(openAccessibility), keyEquivalent: "")
         ax.target = self
         perms.addItem(ax)
-        let sr = NSMenuItem(title: "Gravação de Tela: \(PermissionsManager.hasScreenRecording ? "concedida" : "não concedida")",
-                            action: #selector(openScreenRecording), keyEquivalent: "")
-        sr.target = self
-        perms.addItem(sr)
         permsItem.submenu = perms
         menu.addItem(permsItem)
+
+        let prefs = NSMenuItem(title: "Preferências…", action: #selector(openPreferences), keyEquivalent: ",")
+        prefs.target = self
+        menu.addItem(prefs)
 
         menu.addItem(.separator())
 
@@ -137,9 +141,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         PermissionsManager.openSettings(.accessibility)
     }
 
-    @objc private func openScreenRecording() {
-        // Ainda não é usada; o pedido de verdade vem na fase das miniaturas.
-        PermissionsManager.openSettings(.screenRecording)
+    @objc private func openPreferences() {
+        onOpenPreferences?()
     }
 
     @objc private func quit() {

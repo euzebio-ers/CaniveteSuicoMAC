@@ -2,7 +2,8 @@ import Cocoa
 
 /// Botão circular com cadeado do modo limpeza.
 ///
-/// Para desbloquear é preciso CLICAR E SEGURAR por `holdDuration` (1 s).
+/// Para desbloquear é preciso CLICAR E SEGURAR por `holdDuration`
+/// (1 s por padrão, ajustável nas Preferências).
 /// Um anel em volta vai se completando; soltar antes, ou arrastar para fora
 /// do círculo, cancela. Isso evita desbloqueio acidental quando o pano
 /// encosta no trackpad (um toque rápido não basta).
@@ -11,7 +12,8 @@ final class LockButtonView: NSView {
     /// Chamado quando o anel completa.
     var onUnlock: (() -> Void)?
 
-    private let holdDuration: TimeInterval = 1.0
+    /// Tempo de segurar (Preferências → Modo limpeza; padrão 1 s).
+    private let holdDuration: TimeInterval = Settings.cleaningHoldDuration
     private let lineWidth: CGFloat = 6
 
     private let trackLayer = CAShapeLayer()   // anel de fundo (apagado)

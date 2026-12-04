@@ -27,6 +27,8 @@ final class CleaningModeModule: FeatureModule {
     private var blockedCount = 0
 
     override var wantsKeyboardEvents: Bool { true }
+    /// É uma ação momentânea (menu), não um liga/desliga permanente.
+    override var isUserToggleable: Bool { false }
 
     init() {
         super.init(id: "cleaningMode", title: "Modo limpeza")

@@ -21,9 +21,10 @@ struct SwitcherItem {
 /// e apps ocultos (⌘H).
 ///
 /// Ordem:
-/// 1. janelas visíveis no Space atual, de cima para baixo na pilha de janelas
-///    (a de cima é a que está em foco agora, a segunda é a "anterior" etc.);
-/// 2. depois, as janelas minimizadas, pela ordem em que os apps foram usados.
+/// 1. janelas que já receberam foco (registradas pelo `WindowFocusTracker`),
+///    da mais recente para a mais antiga, inclusive as minimizadas;
+/// 2. janelas visíveis ainda sem registro de foco, de cima para baixo na pilha;
+/// 3. o resto, pela ordem em que os apps foram usados.
 final class WindowLister {
 
     /// Dados de um app, copiados na thread principal antes de montar a lista.
@@ -78,7 +79,12 @@ final class WindowLister {
 
     /// Monta a lista ordenada. Faz chamadas de Acessibilidade (que podem
     /// demorar se um app estiver lento): chamar FORA da thread principal.
-    static func buildItems(from apps: [AppSnapshot]) -> [SwitcherItem] {
+    ///
+    /// - focusRanks: ordem de foco das janelas (de `WindowFocusTracker`), 0 = mais recente.
+    /// - includeMinimized: se as janelas minimizadas entram na lista (Preferências).
+    static func buildItems(from apps: [AppSnapshot],
+                           focusRanks: [CGWindowID: Int],
+                           includeMinimized: Bool) -> [SwitcherItem] {
         // Posição de cada janela visível na pilha (0 = a de cima).
         let zOrder = visibleWindowStackOrder()
 
@@ -97,17 +103,23 @@ final class WindowLister {
 
             for (localIndex, window) in windows.enumerated() {
                 let minimized = boolAttribute(window, kAXMinimizedAttribute) ?? false
+                if minimized && !includeMinimized { continue }
                 let title = stringAttribute(window, kAXTitleAttribute)
                 let item = SwitcherItem(pid: app.pid, appName: app.name, icon: app.icon,
                                         windowTitle: (title?.isEmpty == false) ? title : nil,
                                         axWindow: window,
                                         isMinimized: minimized, isAppHidden: app.isHidden)
 
-                if !minimized, !app.isHidden,
-                   let id = AXPrivate.windowID(of: window), let z = zOrder[id] {
-                    ranked.append((0, z, 0, item))
+                let id = AXPrivate.windowID(of: window)
+                if let id, let rank = focusRanks[id] {
+                    // 1º: janelas que já receberam foco, da mais recente para a mais antiga.
+                    ranked.append((0, rank, 0, item))
+                } else if !minimized, let id, let z = zOrder[id] {
+                    // 2º: janelas visíveis ainda sem registro de foco, pela pilha.
+                    ranked.append((1, z, 0, item))
                 } else {
-                    ranked.append((1, app.recency, localIndex, item))
+                    // 3º: o resto, pela ordem de uso do app.
+                    ranked.append((2, app.recency, localIndex, item))
                 }
             }
         }

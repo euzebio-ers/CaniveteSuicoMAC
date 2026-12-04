@@ -41,8 +41,6 @@ final class KeepAwakeModule: FeatureModule {
         }
     }
 
-    private static let keepDisplayOnKey = "keepAwake.keepDisplayOn"
-
     /// Assertion que impede o sistema de dormir por inatividade.
     private var systemAssertion: IOPMAssertionID?
     /// Assertion que impede a tela de apagar (opcional).
@@ -53,16 +51,33 @@ final class KeepAwakeModule: FeatureModule {
     private var currentDuration: Duration = .indefinite
     private(set) var endDate: Date?
 
-    /// Opção "Manter a tela ligada também" (fica salva).
+    /// Opção "Manter a tela ligada também" (fica salva; também nas Preferências).
     private var keepDisplayOn: Bool {
-        get { UserDefaults.standard.bool(forKey: Self.keepDisplayOnKey) }
-        set { UserDefaults.standard.set(newValue, forKey: Self.keepDisplayOnKey) }
+        get { Settings.keepAwakeDisplayOn }
+        set { Settings.keepAwakeDisplayOn = newValue }
     }
 
     override var activeStatusSymbol: String? { isEnabled ? "cup.and.saucer.fill" : nil }
 
+    /// É uma ação com duração (submenu), não um liga/desliga simples.
+    override var isUserToggleable: Bool { false }
+
     init() {
         super.init(id: "keepAwake", title: "Não dormir")
+        // Se a opção da tela mudar nas Preferências com o modo ativo, aplica na hora.
+        NotificationCenter.default.addObserver(self, selector: #selector(defaultsChanged),
+                                               name: UserDefaults.didChangeNotification, object: nil)
+    }
+
+    @objc private func defaultsChanged() {
+        // A notificação pode vir de outra thread; o estado só é mexido na principal.
+        DispatchQueue.main.async { [weak self] in self?.syncDisplayAssertion() }
+    }
+
+    /// Cria ou libera a assertion da tela conforme a opção atual.
+    private func syncDisplayAssertion() {
+        guard isEnabled else { return }
+        if keepDisplayOn { createDisplayAssertion() } else { release(&displayAssertion) }
     }
 
     /// Não religa ao abrir o app: deixar o Mac sem dormir sem o usuário pedir
@@ -211,8 +226,6 @@ final class KeepAwakeModule: FeatureModule {
         keepDisplayOn.toggle()
         Log.modules.info("Não dormir: manter a tela ligada = \(self.keepDisplayOn, privacy: .public)")
         // Aplica na hora se o modo já estiver ativo.
-        if isEnabled {
-            if keepDisplayOn { createDisplayAssertion() } else { release(&displayAssertion) }
-        }
+        syncDisplayAssertion()
     }
 }

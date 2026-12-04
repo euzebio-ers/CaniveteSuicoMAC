@@ -16,7 +16,8 @@ final class CleaningOverlayWindow: NSWindow {
         isOpaque = false
         // Fundo não pode ser 100% transparente: em janelas sem borda,
         // cliques em pixels totalmente transparentes atravessam a janela.
-        backgroundColor = NSColor.black.withAlphaComponent(0.45)
+        // Intensidade ajustável nas Preferências (0,2 a 0,8).
+        backgroundColor = NSColor.black.withAlphaComponent(Settings.cleaningDimOpacity)
         hasShadow = false
         ignoresMouseEvents = false
         isReleasedWhenClosed = false
@@ -38,7 +39,8 @@ final class CleaningOverlayWindow: NSWindow {
 
         // Textos abaixo do cadeado.
         let title = makeLabel("Teclado bloqueado para limpeza", size: 22, weight: .semibold, alpha: 1)
-        let hint = makeLabel("Clique e segure o cadeado por 1 segundo para desbloquear", size: 15, weight: .regular, alpha: 0.8)
+        let hint = makeLabel("Clique e segure o cadeado por \(Self.describeSeconds(Settings.cleaningHoldDuration)) para desbloquear",
+                             size: 15, weight: .regular, alpha: 0.8)
         for (label, offset) in [(title, 40.0), (hint, 72.0)] {
             label.sizeToFit()
             label.setFrameOrigin(NSPoint(x: (size.width - label.frame.width) / 2,
@@ -49,6 +51,15 @@ final class CleaningOverlayWindow: NSWindow {
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+
+    /// Ex.: 1 → "1 segundo", 1.5 → "1,5 segundo", 2 → "2 segundos".
+    private static func describeSeconds(_ value: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "pt_BR")
+        formatter.maximumFractionDigits = 2
+        let number = formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+        return value >= 2 ? "\(number) segundos" : "\(number) segundo"
+    }
 
     private func makeLabel(_ text: String, size: CGFloat, weight: NSFont.Weight, alpha: CGFloat) -> NSTextField {
         let label = NSTextField(labelWithString: text)
