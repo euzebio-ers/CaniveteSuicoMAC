@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         modules = [
             KeepAwakeModule(),
             CleaningModeModule(),
+            WindowSwitcherModule(),
             KeyboardBrightnessModule(),
             EventLoggerModule(),
         ]
