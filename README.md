@@ -11,7 +11,7 @@ Brilho do teclado no fn+F1/F2, modo "não dormir", modo limpeza e um ⌘Tab que 
 ![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![AppKit + SwiftUI](https://img.shields.io/badge/UI-AppKit%20%2B%20SwiftUI-1575F9)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-nativo-3B4DB3)
-![Status](https://img.shields.io/badge/status-uso%20pessoal-7F8C8D)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
 </div>
 
@@ -146,3 +146,9 @@ Os logs usam o subsistema `com.euzebio.canivete`:
 - [x] **Fase 4** — modo limpeza
 - [x] **Fase 5** — alternador de janelas no `⌘Tab`
 - [x] **Fase 6** — Preferências, ordem de uso recente, vários monitores
+
+---
+
+## 📄 Licença
+
+[MIT](LICENSE) © 2026 Euzébio Souza
