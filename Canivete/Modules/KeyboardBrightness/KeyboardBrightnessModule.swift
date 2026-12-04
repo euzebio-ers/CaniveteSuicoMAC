@@ -3,8 +3,9 @@ import Cocoa
 /// Fase 2 — brilho do teclado com fn+F1 (diminui) e fn+F2 (aumenta).
 ///
 /// Com fn pressionado, o macOS manda F1/F2 "puros": keyCode 122 (F1) e 120 (F2).
-/// O módulo captura esses eventos, ajusta o brilho em passos de 1/16 e engole
-/// o evento para ele não chegar ao app em primeiro plano.
+/// O módulo captura esses eventos, ajusta o brilho em passos de 1/16 (ou 1/32)
+/// e engole o evento para ele não chegar ao app em primeiro plano.
+/// O HUD aparece no alto da tela; com o mouse em cima, vira um slider.
 ///
 /// ⚠️ Usa API privada (CoreBrightness) por meio de `KeyboardBrightnessClient`.
 /// Se ela não existir neste macOS, o módulo aparece como indisponível.
@@ -38,6 +39,18 @@ final class KeyboardBrightnessModule: FeatureModule {
 
     init() {
         super.init(id: "keyboardBrightness", title: "Brilho do teclado (fn+F1 / fn+F2)")
+        // Ajuste pelo slider do HUD (mouse em cima do aviso).
+        BrightnessHUD.shared.onUserChange = { [weak self] value in self?.set(value) }
+    }
+
+    /// Define um nível exato (vindo do slider do HUD), fora da thread principal.
+    private func set(_ value: Float) {
+        guard let client, isEnabled else { return }
+        queue.async {
+            if !client.setBrightness(value) {
+                Log.modules.error("CoreBrightness: setBrightness falhou (alvo \(value, privacy: .public)).")
+            }
+        }
     }
 
     override func handle(_ event: CGEvent, type: CGEventType) -> EventDisposition {
@@ -62,7 +75,7 @@ final class KeyboardBrightnessModule: FeatureModule {
         guard let client else { return }
         queue.async { [step] in
             // Arredonda para o passo mais próximo antes de somar,
-            // para sempre cair nos 16 níveis exatos.
+            // para sempre cair nos níveis exatos (16 ou 32).
             let raw = client.brightness
             let current = (raw / step).rounded() * step
             let target = min(max(current + delta, 0), 1)
