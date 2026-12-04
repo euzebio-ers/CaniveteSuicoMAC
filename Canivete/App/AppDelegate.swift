@@ -26,8 +26,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             CleaningModeModule(),
             WindowSwitcherModule(),
             KeyboardBrightnessModule(),
-            EventLoggerModule(),
         ]
+        #if DEBUG
+        // Diagnóstico de teclas: só nos builds de desenvolvimento.
+        // A versão instalada (Release) não registra o que é digitado.
+        modules.append(EventLoggerModule())
+        #endif
 
         // O event tap só repassa eventos a módulos ligados que pedem teclado.
         EventTapManager.shared.modules = modules

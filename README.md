@@ -63,6 +63,7 @@ O `make` gera o projeto do Xcode a partir do `project.yml`, compila e abre o app
 | `make project` | Gera o `Canivete.xcodeproj` (ele não vai para o git) |
 | `make build` | Compila em Debug |
 | `make run` | Compila, fecha a instância antiga e abre o app |
+| `make install` | Compila em Release e instala em `/Applications` (versão do dia a dia) |
 | `make logs` | Mostra os logs do app em tempo real |
 | `make clean` | Apaga a pasta `build/` |
 
@@ -113,7 +114,7 @@ Canivete/
 │   ├── KeepAwake/            não dormir (IOKit power assertions)
 │   ├── CleaningMode/         overlay + cadeado de desbloqueio
 │   ├── WindowSwitcher/       ⌘Tab: lista, painel, foco e ordem de uso
-│   └── EventLogger/          diagnóstico de teclas (debug)
+│   └── EventLogger/          diagnóstico de teclas (só no build Debug)
 ├── Preferences/    janela de Preferências (SwiftUI)
 ├── Private/        declarações de APIs privadas
 └── Resources/      ícone do app e da barra de menus
