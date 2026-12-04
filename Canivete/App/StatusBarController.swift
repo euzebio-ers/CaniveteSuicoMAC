@@ -18,12 +18,16 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
 
-        statusItem.button?.toolTip = "Canivete"
+        statusItem.button?.toolTip = "Canivete — clique: menu · clique direito: não dormir com a tela ligada"
         updateIcon()
 
         menu.delegate = self
         menu.autoenablesItems = false
-        statusItem.menu = menu
+        // Sem `statusItem.menu` fixo: assim o clique direito pode ter outra ação.
+        // O clique normal abre o menu em `statusItemClicked`.
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(statusItemClicked)
+        statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
         // Quando um módulo muda de estado (ex.: "não dormir" expira), atualiza o ícone.
         NotificationCenter.default.addObserver(self, selector: #selector(moduleStateChanged),
@@ -121,6 +125,23 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let quit = NSMenuItem(title: "Sair do Canivete", action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
+    }
+
+    // MARK: - Clique no ícone
+
+    /// Clique direito: atalho do "não dormir" (sem limite + tela ligada).
+    /// Clique normal (ou ⌃clique): abre o menu.
+    @objc private func statusItemClicked() {
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp,
+           let keepAwake = modules.lazy.compactMap({ $0 as? KeepAwakeModule }).first {
+            keepAwake.toggleQuickMode()
+            return
+        }
+        // Liga o menu só durante este clique, para ele abrir no lugar certo.
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
     }
 
     // MARK: - Ações

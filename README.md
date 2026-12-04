@@ -26,7 +26,7 @@ Brilho do teclado no fn+F1/F2, modo "não dormir", modo limpeza e um ⌘Tab que 
 | | Função | Como usar |
 |---|---|---|
 | 💡 | **Brilho do teclado** | `fn+F1` diminui e `fn+F2` aumenta o brilho da luz do teclado. O HUD aparece no alto da tela, abaixo do notch, igual ao do brilho da tela; com o mouse em cima ele vira um slider para ajuste fino. 16 ou 32 níveis. |
-| ☕ | **Não dormir** | Pelo menu: indefinidamente, 30 min, 1 h, 2 h ou 4 h. Opcionalmente mantém a tela ligada. O ícone da barra vira uma xícara enquanto está ativo. |
+| ☕ | **Não dormir** | Pelo menu: indefinidamente, 30 min, 1 h, 2 h ou 4 h. Opcionalmente mantém a tela ligada. O ícone da barra vira uma xícara enquanto está ativo. **Atalho:** clique direito no ícone liga sem limite e com a tela ligada; outro clique direito desliga tudo. |
 | 🧽 | **Modo limpeza** | Bloqueia o teclado (inclusive teclas de mídia) e escurece as telas para limpar sem apertar nada sem querer. O trackpad continua livre: para sair, clique e segure o cadeado. |
 | 🪟 | **Alternador de janelas** | Substitui o `⌘Tab` nativo com o mesmo visual, mas com **um ícone por janela**, na ordem de uso recente (inclusive minimizadas e janelas do mesmo app). Painel no monitor onde está o mouse. |
 | ⚙️ | **Preferências** | `⌘,` no menu: liga/desliga as funções, abrir no login, intensidade do escurecimento, tempo do cadeado, atraso do painel e mais. |

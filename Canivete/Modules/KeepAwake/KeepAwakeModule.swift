@@ -97,6 +97,21 @@ final class KeepAwakeModule: FeatureModule {
         }
     }
 
+    /// Atalho do clique direito no ícone da barra:
+    /// - desligado → liga sem limite de tempo e com a tela ligada;
+    /// - ligado (de qualquer jeito) → desliga o modo e a opção da tela.
+    func toggleQuickMode() {
+        if isEnabled {
+            keepDisplayOn = false
+            setEnabled(false)
+            Log.modules.info("Não dormir: desligado pelo clique direito.")
+        } else {
+            keepDisplayOn = true          // antes de ligar, para criar as duas assertions
+            activate(for: .indefinite)
+            Log.modules.info("Não dormir: ligado pelo clique direito (sem limite, tela ligada).")
+        }
+    }
+
     override func didEnable() {
         systemAssertion = createAssertion(type: kIOPMAssertionTypePreventUserIdleSystemSleep,
                                           reason: "Canivete: impedir o Mac de dormir")   // sem acentos: o pmset não os exibe bem
@@ -192,6 +207,10 @@ final class KeepAwakeModule: FeatureModule {
         }
 
         submenu.addItem(.separator())
+        let hint = NSMenuItem(title: "Dica: clique direito no ícone liga/desliga sem limite e com a tela ligada",
+                              action: nil, keyEquivalent: "")
+        hint.isEnabled = false
+        submenu.addItem(hint)
         let display = NSMenuItem(title: "Manter a tela ligada também", action: #selector(toggleDisplay), keyEquivalent: "")
         display.target = self
         display.state = keepDisplayOn ? .on : .off
