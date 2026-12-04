@@ -15,6 +15,10 @@ Brilho do teclado no fn+F1/F2, modo "não dormir", modo limpeza e um ⌘Tab que 
 
 </div>
 
+<p align="center">
+  <img src="docs/images/alternador.png" width="560" alt="Alternador de janelas no ⌘Tab, com um ícone por janela">
+</p>
+
 ---
 
 ## ✨ Funções
@@ -39,6 +43,21 @@ Brilho do teclado no fn+F1/F2, modo "não dormir", modo limpeza e um ⌘Tab que 
 | Mouse | Passe por cima e clique num ícone |
 
 Um `⌘Tab` rápido (apertar e soltar) volta para a janela anterior sem mostrar o painel. Desligar o alternador devolve o `⌘Tab` do macOS.
+
+---
+
+## 📸 Capturas
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/menu.png" width="360" alt="Menu da barra"><br><sub>Menu na barra de menus</sub></td>
+    <td align="center" width="50%"><img src="docs/images/preferencias.png" width="400" alt="Preferências"><br><sub>Preferências (⌘,)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/modo-limpeza.png" width="400" alt="Modo limpeza"><br><sub>Modo limpeza: segure o cadeado para sair</sub></td>
+    <td align="center"><img src="docs/images/brilho-hud.png" width="320" alt="HUD do brilho do teclado"><br><sub>HUD do brilho do teclado (fn+F1 / fn+F2)</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -119,6 +138,7 @@ Canivete/
 ├── Private/        declarações de APIs privadas
 └── Resources/      ícone do app e da barra de menus
 Design/             artes do logo (SVG e PNG)
+docs/images/        capturas usadas neste README
 project.yml         definição do projeto (XcodeGen)
 ```
 
