@@ -29,11 +29,18 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     // MARK: - Ícone
 
-    /// Ícone padrão (🔧), ou o ícone do primeiro módulo ativo que pede um
-    /// (ex.: xícara de café quando o "não dormir" está ligado).
+    /// Ícone padrão (logo do Canivete, asset "MenuBarIcon"), ou o ícone do
+    /// primeiro módulo ativo que pede um (ex.: xícara de café quando o
+    /// "não dormir" está ligado).
     private func updateIcon() {
-        let symbol = modules.lazy.compactMap(\.activeStatusSymbol).first ?? "wrench.and.screwdriver"
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Canivete")
+        let image: NSImage?
+        if let symbol = modules.lazy.compactMap(\.activeStatusSymbol).first {
+            image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Canivete")
+        } else {
+            image = NSImage(named: "MenuBarIcon")
+                ?? NSImage(systemSymbolName: "wrench.and.screwdriver", accessibilityDescription: "Canivete")
+            image?.size = NSSize(width: 18, height: 18)
+        }
         image?.isTemplate = true   // segue as cores da barra (claro/escuro)
         statusItem.button?.image = image
     }

@@ -33,6 +33,7 @@ targets:
         ENABLE_APP_SANDBOX: NO          # event tap e Acessibilidade não funcionam no sandbox
         ENABLE_HARDENED_RUNTIME: NO     # uso pessoal; facilita carregar frameworks privados
         COMBINE_HIDPI_IMAGES: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon   # ícone do app (Resources/Assets.xcassets)
 
         # --- Assinatura ---
         # Certificado local "Canivete Dev" (autoassinado, guardado nas chaves de
