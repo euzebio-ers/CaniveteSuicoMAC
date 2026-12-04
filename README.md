@@ -51,8 +51,8 @@ Um `⌘Tab` rápido (apertar e soltar) volta para a janela anterior sem mostrar 
 ## 🚀 Compilar e rodar
 
 ```bash
-git clone https://github.com/euzebio-ers/CaniveteSuicoMAC.git
-cd CaniveteSuicoMAC
+git clone https://github.com/euzebio-ers/canivete-macos.git
+cd canivete-macos
 make run
 ```
 
