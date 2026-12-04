@@ -1,9 +1,10 @@
 # Atalhos para compilar e rodar o Canivete sem abrir o Xcode.
+# A pasta de build termina em ".noindex" para o Spotlight não listar cópias do app.
 # Uso: make run      (ou: make run SIGN=-  para assinatura ad-hoc)
 
 PROJECT   := Canivete.xcodeproj
 SCHEME    := Canivete
-DERIVED   := build/DerivedData
+DERIVED   := build/DerivedData.noindex
 APP       := $(DERIVED)/Build/Products/Debug/Canivete.app
 BUNDLE_ID := com.euzebio.canivete
 
