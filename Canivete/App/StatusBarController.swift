@@ -15,16 +15,31 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
 
-        if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: "wrench.and.screwdriver", accessibilityDescription: "Canivete")
-            image?.isTemplate = true   // segue as cores da barra (claro/escuro)
-            button.image = image
-            button.toolTip = "Canivete"
-        }
+        statusItem.button?.toolTip = "Canivete"
+        updateIcon()
 
         menu.delegate = self
         menu.autoenablesItems = false
         statusItem.menu = menu
+
+        // Quando um módulo muda de estado (ex.: "não dormir" expira), atualiza o ícone.
+        NotificationCenter.default.addObserver(self, selector: #selector(moduleStateChanged),
+                                               name: FeatureModule.stateDidChange, object: nil)
+    }
+
+    // MARK: - Ícone
+
+    /// Ícone padrão (🔧), ou o ícone do primeiro módulo ativo que pede um
+    /// (ex.: xícara de café quando o "não dormir" está ligado).
+    private func updateIcon() {
+        let symbol = modules.lazy.compactMap(\.activeStatusSymbol).first ?? "wrench.and.screwdriver"
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Canivete")
+        image?.isTemplate = true   // segue as cores da barra (claro/escuro)
+        statusItem.button?.image = image
+    }
+
+    @objc private func moduleStateChanged() {
+        updateIcon()
     }
 
     // MARK: - Montagem do menu
@@ -51,8 +66,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        // Um item liga/desliga por módulo.
+        // Um item por módulo: o item próprio do módulo (ex.: submenu)
+        // ou um liga/desliga simples.
         for (index, module) in modules.enumerated() {
+            if let custom = module.makeMenuItem() {
+                custom.isEnabled = module.isAvailable
+                menu.addItem(custom)
+                continue
+            }
             let title = module.isAvailable ? module.title : "\(module.title) (indisponível)"
             let item = NSMenuItem(title: title, action: #selector(toggleModule(_:)), keyEquivalent: "")
             item.target = self

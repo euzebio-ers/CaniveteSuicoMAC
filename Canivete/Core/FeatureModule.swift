@@ -16,7 +16,13 @@ enum EventDisposition {
 /// - se precisar de teclado, devolve `true` em `wantsKeyboardEvents` e trata os
 ///   eventos em `handle(_:type:)`. Esse método roda dentro do callback do event tap,
 ///   então PRECISA ser rápido (nada de trabalho pesado ou bloqueante).
-class FeatureModule {
+///
+/// Herda de NSObject para que os módulos possam ser alvo (`target`) de itens de menu.
+class FeatureModule: NSObject {
+    /// Avisada sempre que algum módulo liga/desliga ou muda de estado visível.
+    /// O menu da barra escuta para atualizar o ícone.
+    static let stateDidChange = Notification.Name("CaniveteModuleStateDidChange")
+
     let id: String
     let title: String
 
@@ -33,11 +39,25 @@ class FeatureModule {
     /// Sobrescreva com `true` se o módulo precisa de Acessibilidade para funcionar.
     var requiresAccessibility: Bool { wantsKeyboardEvents }
 
+    /// Sobrescreva para trocar o ícone da barra enquanto o módulo estiver ativo
+    /// (nome de um SF Symbol). `nil` = não mexe no ícone.
+    var activeStatusSymbol: String? { nil }
+
+    /// Sobrescreva para ter um item de menu próprio (ex.: com submenu).
+    /// `nil` = o menu mostra um item simples de liga/desliga.
+    func makeMenuItem() -> NSMenuItem? { nil }
+
     private var defaultsKey: String { "module.\(id).enabled" }
 
     init(id: String, title: String) {
         self.id = id
         self.title = title
+        super.init()
+    }
+
+    /// Avisa o resto do app que o estado deste módulo mudou.
+    func notifyStateChanged() {
+        NotificationCenter.default.post(name: Self.stateDidChange, object: self)
     }
 
     /// Religa o módulo se ele estava ligado na última vez que o app rodou.
@@ -58,6 +78,7 @@ class FeatureModule {
         UserDefaults.standard.set(enabled, forKey: defaultsKey)
         Log.modules.info("Módulo \(self.id, privacy: .public): \(enabled ? "ligado" : "desligado", privacy: .public)")
         if enabled { didEnable() } else { didDisable() }
+        notifyStateChanged()
     }
 
     /// Chamado ao ligar. Sobrescreva para iniciar recursos.

@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A ordem importa: módulos que engolem teclas vêm antes do logger,
         // e o logger (debug) fica por último para ver só o que sobrou.
         modules = [
+            KeepAwakeModule(),
             KeyboardBrightnessModule(),
             EventLoggerModule(),
         ]
